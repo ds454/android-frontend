@@ -57,16 +57,6 @@ pipeline {
         }
       }
     }
-    stage('Test') {
-      steps {
-        container('test') {
-          sh '''
-            chmod +x gradlew
-            ./gradlew test
-          '''
-        }
-      }
-    }
     stage('Check Existing Releases') {
       when { buildingTag() }
       steps {
@@ -83,6 +73,16 @@ pipeline {
               fi
             '''
           }
+        }
+      }
+    }
+    stage('Test') {
+      steps {
+        container('test') {
+          sh '''
+            chmod +x gradlew
+            ./gradlew test
+          '''
         }
       }
     }
