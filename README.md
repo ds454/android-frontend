@@ -2,6 +2,12 @@
 
 Repo for the frontend of Locomotive, built for Android.
 
+## Pushing a release version
+```shell
+git tag -a <version> -m "<Release Message>"
+git push origin <version>
+```
+
 ## Getting Started
 
 Before doing anything, this repo needs to be cloned recursively. Make sure git can use your github username and token without prompts, and run the following command.
