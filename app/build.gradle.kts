@@ -38,7 +38,7 @@ android {
         applicationId = "ds454.locomotive.androidfrontend"
         minSdk = 24
         targetSdk = 36
-        versionCode = versionParts?.let { (major, minor, patch) -> major * 100000 + minor * 1000 + patch } ?: 1
+        versionCode = versionParts?.let { (major, minor, patch) -> major * 1000000 + minor * 1000 + patch } ?: 1
         versionName = versionParts?.joinToString(".") ?: "dev"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
