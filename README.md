@@ -2,9 +2,12 @@
 
 Repo for the frontend of Locomotive, built for Android.
 
-## Pushing a release version
+## Releasing a new build
 ```shell
-git tag -a <version>
+# Tag the most recent commit
+git tag -a <version> -m <version>
+
+# Push the tag
 git push origin <version>
 ```
 
