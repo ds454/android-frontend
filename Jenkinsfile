@@ -48,9 +48,6 @@ pipeline {
   }
   environment {
     GH_RELEASE_OWNER = 'ds454/android-frontend'
-    // Each parallel build checks out into its own directory under the workspace
-    DEBUG_APK        = 'build-debug/app/build/outputs/apk/debug/app-debug.apk'
-    RELEASE_APK      = 'build-release/app/build/outputs/apk/release/app-release.apk'
   }
   stages {
     stage('Checkout') {
@@ -67,6 +64,25 @@ pipeline {
             chmod +x gradlew
             ./gradlew test
           '''
+        }
+      }
+    }
+    stage('Check Existing Releases') {
+      when { buildingTag() }
+      steps {
+        container('release') {
+          withCredentials([
+            string(credentialsId: 'github-releases-token', variable: 'GH_TOKEN')
+          ]) {
+            sh '''
+              set -u
+              apk update && apk add github-cli
+              if gh release view "$TAG_NAME" --repo "$GH_RELEASE_OWNER" >/dev/null 2>&1; then
+                echo "Release $TAG_NAME already exists, skipping"
+                exit 0
+              fi
+            '''
+          }
         }
       }
     }
@@ -120,10 +136,10 @@ pipeline {
             string(credentialsId: 'github-releases-token', variable: 'GH_TOKEN')
           ]) {
             sh '''
-              set -e
+              set -u
               apk update && apk add github-cli
-              cp "$DEBUG_APK" locomotive-debug.apk
-              cp "$RELEASE_APK" locomotive.apk
+              cp build-debug/app/build/outputs/apk/debug/app-debug.apk locomotive-debug.apk
+              cp build-release/app/build/outputs/apk/release/app-release.apk locomotive.apk
               gh release create "$TAG_NAME" \
                 locomotive-debug.apk \
                 locomotive.apk \
