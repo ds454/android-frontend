@@ -1,8 +1,20 @@
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.protobuf") version "0.10.1"
 }
+
+// Release signing: read from keystore.properties (local, git-ignored) or
+// environment variables (CI). If neither is present, release builds are unsigned.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(propKey: String, envKey: String): String? =
+    keystoreProps.getProperty(propKey) ?: System.getenv(envKey)
+
+val releaseStoreFile = signingValue("storeFile", "LOCOMOTIVE_KEYSTORE_FILE")
 
 android {
     namespace = "ds454.locomotive.androidfrontend"
@@ -20,8 +32,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "LOCOMOTIVE_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "LOCOMOTIVE_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "LOCOMOTIVE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -48,7 +72,7 @@ protobuf {
     }
     plugins {
         create("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:1.85.0"
+            artifact = "io.grpc:protoc-gen-grpc-java:1.85.1"
         }
     }
     generateProtoTasks {

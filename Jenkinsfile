@@ -1,3 +1,21 @@
+// Checks out the repo while cloning its submodules.
+def checkoutWithSubmodules() {
+  checkout([
+    $class: 'GitSCM',
+    branches: scm.branches,
+    userRemoteConfigs: scm.userRemoteConfigs,
+    extensions: [[
+      $class: 'SubmoduleOption',
+      disableSubmodules: false,
+      recursiveSubmodules: true,
+      parentCredentials: true,
+      trackingSubmodules: false,
+      reference: '',
+      timeout: 30
+    ]]
+  ])
+}
+
 pipeline {
   agent {
     kubernetes {
@@ -6,7 +24,15 @@ pipeline {
         kind: Pod
         spec:
           containers:
-          - name: build
+          - name: test
+            image: ghcr.io/cirruslabs/android-sdk:36
+            command: ["sleep"]
+            args: ["infinity"]
+          - name: build-debug
+            image: ghcr.io/cirruslabs/android-sdk:36
+            command: ["sleep"]
+            args: ["infinity"]
+          - name: build-release
             image: ghcr.io/cirruslabs/android-sdk:36
             command: ["sleep"]
             args: ["infinity"]
@@ -22,64 +48,89 @@ pipeline {
   }
   environment {
     GH_RELEASE_OWNER = 'ds454/android-frontend'
-    APK_PATH         = 'app/build/outputs/apk/debug/app-debug.apk'
-    RELEASE_APK      = 'locomotive-debug.apk'
+    // Each parallel build checks out into its own directory under the workspace
+    DEBUG_APK        = 'build-debug/app/build/outputs/apk/debug/app-debug.apk'
+    RELEASE_APK      = 'build-release/app/build/outputs/apk/release/app-release.apk'
   }
   stages {
     stage('Checkout') {
       steps {
-        checkout([
-          $class: 'GitSCM',
-          branches: scm.branches,
-          userRemoteConfigs: scm.userRemoteConfigs,
-          extensions: [[
-            $class: 'SubmoduleOption',
-            disableSubmodules: false,
-            recursiveSubmodules: true,
-            parentCredentials: true,
-            trackingSubmodules: false,
-            reference: '',
-            timeout: 30
-          ]]
-        ])
+        script {
+          checkoutWithSubmodules()
+        }
+      }
+    }
+    stage('Test') {
+      steps {
+        container('test') {
+          sh '''
+            chmod +x gradlew
+            ./gradlew test
+          '''
+        }
       }
     }
     stage('Build') {
-      steps {
-        container('build') {
-          script {
-            sh """
-              chmod +x gradlew
-              ./gradlew assembleDebug
-          """
+      when { buildingTag() }
+      failFast true
+      parallel {
+        stage('Build Debug') {
+          steps {
+            container('build-debug') {
+              dir('build-debug') {
+                script {
+                  checkoutWithSubmodules()
+                }
+                sh '''
+                  chmod +x gradlew
+                  ./gradlew assembleDebug
+                '''
+              }
+            }
+          }
+        }
+        stage('Build Release') {
+          steps {
+            container('build-release') {
+              dir('build-release') {
+                script {
+                  checkoutWithSubmodules()
+                }
+                withCredentials([
+                  file(credentialsId: 'android-build-keystore', variable: 'LOCOMOTIVE_KEYSTORE_FILE'),
+                  string(credentialsId: 'android-build-keystore-password', variable: 'LOCOMOTIVE_KEYSTORE_PASSWORD'),
+                  string(credentialsId: 'android-build-key-password', variable: 'LOCOMOTIVE_KEY_PASSWORD')
+                ]) {
+                  sh '''
+                    chmod +x gradlew
+                    LOCOMOTIVE_KEY_ALIAS=locomotive ./gradlew assembleRelease
+                  '''
+                }
+              }
+            }
           }
         }
       }
     }
-
     stage('Release') {
-      when {
-        // Only run on tagged pushes
-        buildingTag()
-      }
+      when { buildingTag() }
       steps {
         container('release') {
-          script {
-            withCredentials([string(
-              credentialsId: 'github-releases-token',
-              variable: 'GH_TOKEN'
-            )]) {
-              // Single-quoted so the token is expanded by the shell, not Groovy
-              sh '''
-                apk update && apk add github-cli
-                cp "$APK_PATH" "$RELEASE_APK"
-                gh release create "$TAG_NAME" \
-                  "$RELEASE_APK" \
-                  --title "$TAG_NAME" \
-                  --repo "$GH_RELEASE_OWNER" \
-                  --generate-notes
-              '''
-            }
+          withCredentials([
+            string(credentialsId: 'github-releases-token', variable: 'GH_TOKEN')
+          ]) {
+            sh '''
+              set -e
+              apk update && apk add github-cli
+              cp "$DEBUG_APK" locomotive-debug.apk
+              cp "$RELEASE_APK" locomotive.apk
+              gh release create "$TAG_NAME" \
+                locomotive-debug.apk \
+                locomotive.apk \
+                --title "$TAG_NAME" \
+                --repo "$GH_RELEASE_OWNER" \
+                --generate-notes
+            '''
           }
         }
       }

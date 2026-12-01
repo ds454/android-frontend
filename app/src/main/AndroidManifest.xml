@@ -38,14 +38,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".FriendsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ProfileActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".activities.ServerDetailsActivity"
             android:exported="false" />
 
