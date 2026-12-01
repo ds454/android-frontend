@@ -1,4 +1,4 @@
-# For manual builds only.
+# For manual releases only.
 
 FROM    ghcr.io/cirruslabs/android-sdk:36 AS build-debug
 WORKDIR /build
