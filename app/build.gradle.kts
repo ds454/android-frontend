@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.locomotive"
+    namespace = "ds454.locomotive.androidfrontend"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.locomotive"
+        applicationId = "ds454.locomotive.androidfrontend"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
