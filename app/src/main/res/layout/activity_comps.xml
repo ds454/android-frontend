@@ -14,7 +14,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:context=".HomeActivity"
+        tools:context=".CompsActivity"
         android:background="@drawable/comps_background">
 
         <ImageButton
