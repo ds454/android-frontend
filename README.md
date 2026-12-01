@@ -4,7 +4,7 @@ Repo for the frontend of Locomotive, built for Android.
 
 ## Pushing a release version
 ```shell
-git tag -a <version> -m "<Release Message>"
+git tag -a <version>
 git push origin <version>
 ```
 
