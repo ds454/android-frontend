@@ -1,0 +1,29 @@
+# For manual releases
+
+ARG     GH_RELEASE_TOKEN
+ARG     GH_RELEASE_VERSION
+ARG     GH_RELEASE_OWNER=ds454/android-frontend
+
+FROM    ghcr.io/cirruslabs/android-sdk:36 as build-debug
+WORKDIR /build
+COPY    . .
+RUN     chmod +x gradlew && \
+        ./gradlew assembleDebug
+
+# FROM    ghcr.io/cirruslabs/android-sdk:36 as build-release
+# WORKDIR /build
+# COPY    . .
+# RUN     chmod +x gradlew && \
+        # ./gradlew assembleRelease
+
+FROM    alpine:3.24.4
+RUN     apk update && \
+        apk add github-cli
+COPY    --from=build-debug /build/app/build/outputs/apk/debug/app-debug.apk /build/locomotive-debug.apk
+# COPY    --from=build-release /build/app/build/outputs/apk/release/app-release-unsigned.apk /build/locomotive.apk
+RUN     GH_TOKEN=${GH_RELEASE_TOKEN} gh release create ${GH_RELEASE_VERSION} \
+            /build/locomotive-debug.apk \
+            # /build/locomotive.apk \
+            --title "${GH_RELEASE_VERSION}" \
+            --repo ${GH_RELEASE_OWNER} \
+            --generate-notes
