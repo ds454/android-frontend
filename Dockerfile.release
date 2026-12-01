@@ -5,6 +5,7 @@ RUN     chmod +x gradlew && \
         ./gradlew assembleDebug
 
 FROM    ghcr.io/cirruslabs/android-sdk:36 AS build-release
+ARG     GH_RELEASE_VERSION
 WORKDIR /build
 COPY    . .
 RUN     --mount=type=secret,id=keystore,required=true \

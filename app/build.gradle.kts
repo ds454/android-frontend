@@ -16,6 +16,18 @@ fun signingValue(propKey: String, envKey: String): String? =
 
 val releaseStoreFile = signingValue("storeFile", "LOCOMOTIVE_KEYSTORE_FILE")
 
+// Build the release version from the tag
+val releaseTag: String? = System.getenv("TAG_NAME") ?: System.getenv("GH_RELEASE_VERSION")
+val versionParts: List<Int>? = releaseTag?.let { tag ->
+    val match = Regex("""^v(\d+)\.(\d+)\.(\d+)$""").matchEntire(tag)
+        ?: throw GradleException("Release tag '$tag' must look like v1.2.3")
+    match.destructured.toList().map { it.toInt() }
+}
+versionParts?.let { (major, minor, patch) ->
+    if (minor > 999 || patch > 999) throw GradleException("Minor and patch must be 0-999 (got $releaseTag)")
+    if (major == 0 && minor == 0 && patch == 0) throw GradleException("v0.0.0 would give versionCode 0, which Android rejects")
+}
+
 android {
     namespace = "ds454.locomotive.androidfrontend"
     compileSdk {
@@ -26,8 +38,8 @@ android {
         applicationId = "ds454.locomotive.androidfrontend"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = versionParts?.let { (major, minor, patch) -> major * 100000 + minor * 1000 + patch } ?: 1
+        versionName = versionParts?.joinToString(".") ?: "dev"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
