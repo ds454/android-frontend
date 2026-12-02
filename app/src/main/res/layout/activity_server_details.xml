@@ -54,7 +54,7 @@
             android:ems="10"
             android:hint="Hostname"
             android:inputType="text"
-            android:text="10.0.2.2" />
+            android:text="ds454.cluster.andrew.eslick.family" />
 
         <EditText
             android:id="@+id/server_port"
@@ -65,6 +65,6 @@
             android:ems="10"
             android:hint="Port"
             android:inputType="number"
-            android:text="8000" />
+            android:text="443" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

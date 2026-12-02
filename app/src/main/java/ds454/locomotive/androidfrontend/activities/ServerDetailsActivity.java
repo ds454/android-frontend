@@ -39,6 +39,11 @@ public class ServerDetailsActivity extends AppCompatActivity {
         EditText serverPortInput = findViewById(R.id.server_port);
         commitServerDetails = findViewById(R.id.enter_server);
 
+        // very sloppy, i apologize in advance for the technical debt.
+        serverMethod = getResources().getStringArray(R.array.server_host_method)[0];
+        serverHost = serverHostInput.getText().toString();
+        serverPort = Integer.valueOf(serverPortInput.getText().toString());
+
         // Nothing is valid until the user has filled the form in.
         updateCommitButton();
 
