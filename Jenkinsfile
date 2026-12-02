@@ -1,4 +1,4 @@
-// Checks out the repo while cloning its submodules.
+// Recursively checkout the repo.
 def checkoutWithSubmodules() {
   checkout([
     $class: 'GitSCM',
@@ -64,14 +64,14 @@ pipeline {
           withCredentials([
             string(credentialsId: 'github-releases-token', variable: 'GH_TOKEN')
           ]) {
-            sh '''
-              set -u
-              apk update && apk add github-cli
-              if gh release view "$TAG_NAME" --repo "$GH_RELEASE_OWNER" >/dev/null 2>&1; then
-                echo "Release $TAG_NAME already exists, skipping"
-                exit 0
-              fi
-            '''
+            sh 'apk update && apk add github-cli'
+            script {
+              env.RELEASE_ALREADY_EXISTS = sh(
+                script: 'gh release view "$TAG_NAME" --repo "$GH_RELEASE_OWNER" >/dev/null 2>&1',
+                returnStatus: true
+              ) == 0 ? 'true' : 'false'
+              if (env.RELEASE_ALREADY_EXISTS == 'true') echo "Release ${env.TAG_NAME} already exists, skipping pipeline..."
+            }
           }
         }
       }
@@ -87,7 +87,12 @@ pipeline {
       }
     }
     stage('Build') {
-      when { buildingTag() }
+      when {
+        allOf {
+          buildingTag()
+          expression { env.RELEASE_ALREADY_EXISTS == 'false' }
+        }
+      }
       failFast true
       parallel {
         stage('Build Debug') {
@@ -129,7 +134,12 @@ pipeline {
       }
     }
     stage('Release') {
-      when { buildingTag() }
+      when {
+        allOf {
+          buildingTag()
+          expression { env.RELEASE_ALREADY_EXISTS == 'false' }
+        }
+      }
       steps {
         container('release') {
           withCredentials([
