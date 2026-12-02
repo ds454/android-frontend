@@ -1,4 +1,4 @@
-# For manual releases only.
+# For manual releases only. Does not test before releasing.
 
 FROM    ghcr.io/cirruslabs/android-sdk:36 AS build-debug
 WORKDIR /build
@@ -21,10 +21,10 @@ RUN     --mount=type=secret,id=keystore,required=true \
 FROM    alpine:3.24.4
 ARG     GH_RELEASE_VERSION
 ARG     GH_RELEASE_OWNER=ds454/android-frontend
-RUN     apk update && \
-        apk add github-cli
 COPY    --from=build-debug /build/app/build/outputs/apk/debug/app-debug.apk /build/locomotive-debug.apk
 COPY    --from=build-release /build/app/build/outputs/apk/release/app-release.apk /build/locomotive.apk
+RUN     apk update && \
+        apk add github-cli
 RUN     --mount=type=secret,id=gh_token,env=GH_TOKEN,required=true \
         gh release create ${GH_RELEASE_VERSION} \
             /build/locomotive-debug.apk \
