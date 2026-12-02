@@ -77,6 +77,12 @@ pipeline {
       }
     }
     stage('Test') {
+      // Only run if we aren't working with a pre-existing release.
+      when {
+        expression {
+          env.RELEASE_ALREADY_EXISTS != 'true'
+        }
+      }
       steps {
         container('test') {
           sh '''
@@ -87,6 +93,7 @@ pipeline {
       }
     }
     stage('Build') {
+      // Only run when we are building a tagged commit whos release isn't already on Github
       when {
         allOf {
           buildingTag()
@@ -134,6 +141,7 @@ pipeline {
       }
     }
     stage('Release') {
+      // Only run when we are building a tagged commit whos release isn't already on Github
       when {
         allOf {
           buildingTag()
