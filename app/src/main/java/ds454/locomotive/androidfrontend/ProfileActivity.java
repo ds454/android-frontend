@@ -4,12 +4,14 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -147,8 +149,12 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         }
     }
 
+
+
+
+
     //Fill in user info helper function:
-    private void fillUserInto(){
+    private void fillUserInfo(){
 
         //Executor so UI does'nt freeze
         exe.execute(()->{
@@ -169,7 +175,6 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
                     //set username and steamID
                     usernameText.setText("Username: " + curUser.getUsername());
                     steamIDText.setText("Steam ID: " + curUser.getSteamAccountId());
-                    //TODOIf want more information to be displayed/updated change here
                 });
 
             //if problem, display error on toast
@@ -183,6 +188,10 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         });
     }
 
+
+
+
+
     //edit profile information popup
     private void editPopup() {
 
@@ -194,10 +203,59 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
             return;
         }
 
-        //format popup layout
+        //format a popup layout
+        LinearLayout popUpFormat = new LinearLayout(this);
+        popUpFormat.setOrientation(LinearLayout.VERTICAL);
+        popUpFormat.setPadding(40,20,40,10);
 
+        //editable text
+        EditText usernameInput = new EditText(this);
+        usernameInput.setHint("Username");
+        usernameInput.setText(curUser.getUsername());
+        EditText passwordInput = new EditText(this);
+        usernameInput.setHint("New Password (optional)");
+
+        popUpFormat.addView(usernameInput);
+        popUpFormat.addView(passwordInput);
+
+        //Create popUp (alert dialog
+        AlertDialog popUp = new AlertDialog.Builder(this)
+                .setTitle("Edit Profile")
+                .setView(popUpFormat)
+                .setNegativeButton("Cancel", (d,w)->{
+                    //closes without saving
+                })
+                .setPositiveButton("Save", null)
+                .create();
+
+        //Set listener for pos/save
+        popUp.setOnShowListener(d->{
+
+            popUp.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v-> {
+                //get new/edited username and password
+                String newUsername = usernameInput.getText().toString().trim();
+                String newPassword = passwordInput.getText().toString();
+
+                //If username field is empty, error
+                if(newUsername.isEmpty()){
+                    usernameInput.setError("Username is empty");
+                    return;
+                }
+
+                //call update user helper
+                updateUser(newUsername, newPassword);
+
+                popUp.dismiss();
+
+            });
+
+        });
 
     }
+
+
+
+
 
     //send updated user information to backend helper
     private void updateUser(String username, String password) {
@@ -251,4 +309,5 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         super.onDestroy();
         exe.shutdownNow();
     }
+
 }
