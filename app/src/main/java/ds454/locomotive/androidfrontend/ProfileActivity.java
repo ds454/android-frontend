@@ -11,6 +11,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -18,6 +20,17 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import ds454.locomotive.androidfrontend.activities.AuthActivity;
 import com.google.android.material.navigation.NavigationView;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+
+import ds454.locomotive.androidfrontend.grpc.LocomotiveManagedChannel;
+import ds454.locomotive.generated.grpc.UserServiceGrpc;
+import ds454.locomotive.generated.grpc.GetThisUserRequest;
+import ds454.locomotive.generated.grpc.GetThisUserResponse;
+import ds454.locomotive.generated.grpc.UpdateUserRequest;
+import ds454.locomotive.generated.grpc.UpdateUserResponse;
+import ds454.locomotive.generated.grpc.LocomotiveUserInformation;
 
 public class ProfileActivity extends AppCompatActivity implements View.OnClickListener{
 
@@ -27,10 +40,22 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     private DrawerLayout drawerLayout;
     private NavigationView dropDownMenu;
 
+
+    //Backend Connection
+    private UserServiceGrpc.UserServiceBlockingStub stub;
+
+    //Logged in user info
+    private LocomotiveUserInformation curUser;
+    //Thread for backend requests (found way to make it not freeze frontend UI)
+    private final ExecutorService exe = Executors.newSingleThreadExecutor();
+
+
     //Profile Text and Edit button
     private TextView usernameText;
     private TextView steamIDText;
     private Button editButton;
+
+
 
 
     @Override
@@ -38,6 +63,9 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profile);
+
+        //Get user service
+        stub = UserServiceGrpc.newBlockingStub(LocomotiveManagedChannel.get());
 
         //Initialize Buttons (and hamburger drawer/drop downs)
         profileButton = findViewById(R.id.profileButton);
@@ -55,6 +83,8 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         //usernameText.setText(HERE)
         //steamIDText.setText(HERE)
 
+        //Call log in info helper (for clarity)
+        fillUserInfo();
 
         //On Click Listeners
         profileButton.setOnClickListener(this);
@@ -112,9 +142,113 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
             }
         }
         else if (id == R.id.EditButton) {
-
-            //TODO: ACTIVATE POP UP
-
+            //Acitvates popup helper function
+            editPopup();
         }
+    }
+
+    //Fill in user info helper function:
+    private void fillUserInto(){
+
+        //Executor so UI does'nt freeze
+        exe.execute(()->{
+
+            // Build backend request
+            GetThisUserRequest request = GetThisUserRequest.newBuilder().build();
+
+            // Request backend
+            GetThisUserResponse response = stub.getThisUser(request);
+
+            //check for success
+            if (response.hasUserInfo()) {
+
+                curUser = response.getUserInfo();
+
+                //update UI on main
+                runOnUiThread(()->{
+                    //set username and steamID
+                    usernameText.setText("Username: " + curUser.getUsername());
+                    steamIDText.setText("Steam ID: " + curUser.getSteamAccountId());
+                    //TODOIf want more information to be displayed/updated change here
+                });
+
+            //if problem, display error on toast
+            } else if (response.hasProblem()){
+
+                runOnUiThread(()->{
+                    Toast.makeText(this, response.getProblem().getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+
+        });
+    }
+
+    //edit profile information popup
+    private void editPopup() {
+
+        //ensure user info has loaded
+        if(curUser == null){
+            //display error toast
+            Toast.makeText(this, "User informationg is loading", Toast.LENGTH_SHORT).show();
+            //exit
+            return;
+        }
+
+        //format popup layout
+
+
+    }
+
+    //send updated user information to backend helper
+    private void updateUser(String username, String password) {
+
+        //executor
+        exe.execute(()->{
+
+            //build update request
+            UpdateUserRequest request = ds454.locomotive.generated.grpc.UpdateUserRequest.newBuilder()
+                    //set new (and old) user info
+                    .setUsername(username)
+                    .setPassword(password)
+                    .setSteamAccountName(curUser.getSteamAccountName())
+                    .setSteamAccountId(curUser.getSteamAccountId())
+                    .build();
+
+            //send request
+            UpdateUserResponse response = stub.updateUser(request);
+
+            //check for success/response
+            if (response.hasUserInfo()) {
+
+                //save updated info
+                curUser = response.getUserInfo();
+
+                //update info on screen
+                runOnUiThread(()->{
+
+                    usernameText.setText(curUser.getUsername());
+                    steamIDText.setText(curUser.getSteamAccountId());
+
+                    //toast to show success
+                    Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_SHORT).show();
+
+                });
+
+            //if problem
+            } else if (response.hasProblem()){
+                runOnUiThread(()->{
+                    Toast.makeText(this, response.getProblem().getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+
+        });
+
+    }
+
+    //Clean up executor
+    @Override
+    protected void onDestroy(){
+        super.onDestroy();
+        exe.shutdownNow();
     }
 }
