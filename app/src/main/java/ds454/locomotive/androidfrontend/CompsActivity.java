@@ -13,23 +13,6 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.navigation.NavigationView;
 
-/*
-    Home Activity:
-
-    Screen Click Through:
-    - Traveled to via Login or Sign Up page
-    - Can go to:
-        - Competitions page (via hamburger button and TODO perhaps link on screen feed?)
-        - User profile (via hamburger button and icon button)
-        - Friends page (via hamburger button)
-
-    Functionality:
-    - Display feed with information about competitions:
-        - TODO: could be things like acheivement progress from self or friends,
-           wins, losses, invites, etc.?
-
- */
-
 public class CompsActivity extends AppCompatActivity implements View.OnClickListener{
 
     //Image buttons (profile & hamburger menu stuff)
@@ -67,7 +50,8 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
                 startActivity(new Intent(CompsActivity.this, HomeActivity.class));
             }
             else if (picked == R.id.dropDownComps){
-                startActivity(new Intent(CompsActivity.this, CompsActivity.class));
+                // Already here
+                // startActivity(new Intent(CompsActivity.this, CompsActivity.class));
             }
             else if (picked == R.id.dropDownFriends){
                 startActivity(new Intent(CompsActivity.this, FriendsActivity.class));
