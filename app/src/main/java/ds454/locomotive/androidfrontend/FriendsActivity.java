@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.SearchView;
+
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
@@ -26,6 +28,11 @@ public class FriendsActivity extends AppCompatActivity implements View.OnClickLi
     private NavigationView dropDownMenu;
 
 
+    //Friends Specific UI Things
+    private SearchView searchBar;
+
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,6 +44,11 @@ public class FriendsActivity extends AppCompatActivity implements View.OnClickLi
         hamburgerButton = findViewById(R.id.hamburgerButton);
         drawerLayout = findViewById(R.id.drawerLayout);
         dropDownMenu = findViewById(R.id.dropDown);
+
+
+        //Friends Specific UI
+        searchBar = findViewById(R.id.searchBar);
+
 
         //On Click Listeners
         profileButton.setOnClickListener(this);

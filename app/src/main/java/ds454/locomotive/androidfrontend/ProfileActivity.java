@@ -52,6 +52,8 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     private final ExecutorService exe = Executors.newSingleThreadExecutor();
 
 
+
+
     //Profile Text and Edit button
     private TextView usernameText;
     private TextView steamIDText;
