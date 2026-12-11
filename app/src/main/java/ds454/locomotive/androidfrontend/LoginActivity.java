@@ -3,7 +3,9 @@ package ds454.locomotive.androidfrontend;
 import ds454.locomotive.generated.grpc.problem.Problem;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -141,6 +143,9 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
 
                 // Set the password to send in the request
                 .setPassword(password)
+
+                // Set the device name so this session can be recognized in the sessions list
+                .setDeviceType(getDeviceName())
                 .build();
 
         // Here is the request. No building HTTP requests, no HTTP helper methods, no
@@ -156,6 +161,25 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
 
         // Otherwise, we return failure
         return Result.failure(response.getProblem());
+    }
+
+    // The name the user gave this device (e.g. "Andrew's Pixel"), or the manufacturer
+    // and model if it doesn't have one
+    private String getDeviceName() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            var name = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME);
+            if (name != null && !name.trim().isEmpty()) {
+                return name;
+            }
+        }
+
+        var model = Build.MODEL;
+        var manufacturer = Build.MANUFACTURER;
+        // Some models already start with the manufacturer, like "Google Pixel 8"
+        if (model.toLowerCase().startsWith(manufacturer.toLowerCase())) {
+            return model;
+        }
+        return manufacturer + " " + model;
     }
 
 }

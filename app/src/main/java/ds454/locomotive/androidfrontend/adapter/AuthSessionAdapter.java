@@ -52,7 +52,7 @@ public class AuthSessionAdapter extends RecyclerView.Adapter<AuthSessionAdapter.
                 .getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                 .format(new Date(session.getExpiration() * 1000L));
 
-        holder.expiration.setText(exp);
+        holder.expiration.setText("Expires " + exp);
 
         holder.logout.setOnClickListener(view -> logoutHandler.handleLogout(session));
     }
