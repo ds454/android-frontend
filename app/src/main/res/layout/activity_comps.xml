@@ -11,26 +11,39 @@
 
     <!-- Actual Screen Layout -->
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:context=".CompsActivity"
         android:background="@drawable/comps_background">
 
         <ImageButton
             android:id="@+id/hamburgerButton"
             android:layout_width="50dp"
             android:layout_height="50dp"
-            app:srcCompat="@drawable/hamburger_icon" />
+            android:src="@drawable/hamburger_icon"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
             android:id="@+id/profileButton"
             android:layout_width="50dp"
             android:layout_height="50dp"
-            android:layout_marginLeft="310dp"
-            app:srcCompat="@drawable/profile_icon" />
+            android:src="@drawable/profile_icon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    </LinearLayout>
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/fragmentContainerView2"
+            android:name="ds454.locomotive.androidfrontend.fragments.BrowseJoinedCompetitionsFragment"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/hamburgerButton" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/dropDown"
