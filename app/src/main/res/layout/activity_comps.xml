@@ -9,41 +9,96 @@
 
 
 
-    <!-- Actual Screen Layout -->
-
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="vertical"
+        tools:context=".FriendsActivity"
         android:background="@drawable/comps_background">
 
-        <ImageButton
-            android:id="@+id/hamburgerButton"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/hamburger_icon"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <ImageButton
-            android:id="@+id/profileButton"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/profile_icon"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            <ImageButton
+                android:id="@+id/hamburgerButton"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                app:srcCompat="@drawable/hamburger_icon" />
 
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/fragmentContainerView2"
-            android:name="ds454.locomotive.androidfrontend.fragments.BrowseJoinedCompetitionsFragment"
-            android:layout_width="0dp"
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/profileButton"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                app:srcCompat="@drawable/profile_icon" />
+        </LinearLayout>
+
+        <!-- frame for comps list -->
+        <FrameLayout
+            android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/hamburgerButton" />
+            android:layout_weight="1">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/compsList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingStart="16dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="170dp" />
+
+            <TextView
+                android:id="@+id/compsEmpty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:text="You're not in any competitions yet.\nTap + to start one!"
+                android:textColor="#14142B"
+                android:textSize="18sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="20dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/invitesButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:contentDescription="Competition invites"
+                    app:backgroundTint="#3A6C78"
+                    app:srcCompat="@drawable/exclamation_icon"
+                    app:tint="#AFC3CE" />
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/addCompButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="New competition"
+                    app:backgroundTint="#013F4A"
+                    app:srcCompat="@drawable/add_icon"
+                    app:tint="#AFC3CE" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+
+    <!-- Frame for invite and add comp buttons -->
+
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/dropDown"
@@ -53,6 +108,5 @@
         android:background="#14142B"
         app:itemTextColor="#ACC1CD"
         app:menu="@menu/drawer_menu" />
-
 
 </androidx.drawerlayout.widget.DrawerLayout>

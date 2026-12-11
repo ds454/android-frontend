@@ -22,6 +22,10 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
     private NavigationView dropDownMenu;
 
 
+    //Comps specific UI
+
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
