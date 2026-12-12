@@ -298,10 +298,11 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
                     GetCompetitionProgressResponse response = compStub.getCompetitionProgress(GetCompetitionProgressRequest.newBuilder().setId(c.getId()).build());
 
                     //check if response has progress
-                    if (response.hasProgress()) {
+                    // AE: Updated comp interface so it only returns progress if the competition has started.
+                    if (response.hasProgress() && response.getProgress().hasSnapshot()) {
 
                         //grab out progress
-                        CompetitionProgressSnapshot snapshot = response.getProgress();
+                        CompetitionProgressSnapshot snapshot = response.getProgress().getSnapshot();
                         UserCompetitionProgress mine = snapshot.getYourProgress();
 
                         //calculate percent complete
