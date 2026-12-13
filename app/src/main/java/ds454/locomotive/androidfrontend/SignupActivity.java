@@ -49,6 +49,7 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
 
     //Declare Buttons
     private Button SignupButton;
+    private Button LoginButton;
     private EditText username;
     private EditText password;
     private EditText steamId;
@@ -66,12 +67,14 @@ public class SignupActivity extends AppCompatActivity implements View.OnClickLis
 
         //Initialize Buttons
         SignupButton = findViewById(R.id.signupButton);
+        LoginButton = findViewById(R.id.LoginButton);
         username = findViewById(R.id.UsernameTextEntry);
         password = findViewById(R.id.PasswordTextEntry);
         steamId = findViewById(R.id.SteamTextEntry);
 
         //Set up listener
         SignupButton.setOnClickListener(this);
+        LoginButton.setOnClickListener(this);
     }
 
     @Override
