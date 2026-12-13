@@ -14,21 +14,11 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="vertical"
         android:background="@drawable/profile_background"
         tools:context=".ProfileActivity">
 
-        <ImageButton
-            android:id="@+id/hamburgerButton"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            app:srcCompat="@drawable/hamburger_icon" />
-
-        <ImageButton
-            android:id="@+id/profileButton"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_marginLeft="310dp"
-            app:srcCompat="@drawable/profile_icon" />
+        <include layout="@layout/top_bar" />
 
     </LinearLayout>
 
@@ -36,35 +26,47 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.30"
+            app:srcCompat="@drawable/profile_icon_big" />
+
         <TextView
             android:id="@+id/UsernameText"
             android:layout_width="362dp"
-            android:layout_height="30dp"
+            android:layout_height="50dp"
             android:text="Username:"
+            android:textAlignment="center"
             android:textColor="#01323A"
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.489"
+            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.46"
-            tools:textAlignment="center" />
+            app:layout_constraintVertical_bias="0.46" />
 
         <TextView
             android:id="@+id/SteamIDText"
             android:layout_width="362dp"
             android:layout_height="30dp"
             android:text="Steam ID:"
+            android:textAlignment="center"
             android:textColor="#01323A"
             android:textSize="17sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.489"
+            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.5"
-            tools:textAlignment="center" />
+            app:layout_constraintVertical_bias="0.5" />
 
         <Button
             android:id="@+id/EditButton"
@@ -78,6 +80,7 @@
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.581" />
@@ -87,7 +90,7 @@
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/dropDown"
         android:layout_width="250dp"
-        android:layout_height="600dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="start"
         android:background="#14142B"
         app:itemTextColor="#ACC1CD"

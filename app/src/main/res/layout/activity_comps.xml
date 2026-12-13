@@ -16,29 +16,7 @@
         tools:context=".FriendsActivity"
         android:background="@drawable/comps_background">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/hamburgerButton"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                app:srcCompat="@drawable/hamburger_icon" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <ImageButton
-                android:id="@+id/profileButton"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                app:srcCompat="@drawable/profile_icon" />
-        </LinearLayout>
+        <include layout="@layout/top_bar" />
 
         <!-- frame for comps list -->
         <FrameLayout
@@ -52,7 +30,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingStart="16dp"
-                android:paddingTop="24dp"
+                android:paddingTop="12dp"
                 android:paddingEnd="16dp"
                 android:paddingBottom="170dp" />
 
@@ -103,7 +81,7 @@
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/dropDown"
         android:layout_width="250dp"
-        android:layout_height="600dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="start"
         android:background="#14142B"
         app:itemTextColor="#ACC1CD"

@@ -18,29 +18,7 @@
         tools:context=".FriendsActivity"
         android:background="@drawable/friends_background">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/hamburgerButton"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                app:srcCompat="@drawable/hamburger_icon" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <ImageButton
-                android:id="@+id/profileButton"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                app:srcCompat="@drawable/profile_icon" />
-        </LinearLayout>
+        <include layout="@layout/top_bar" />
 
         <!--Search bar -->
         <LinearLayout
@@ -74,14 +52,18 @@
             android:paddingEnd="24dp"
             android:text="Current Friends:"
             android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textSize="22sp" />
 
         <!-- Takes all the remaining height, below the search bar -->
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/friends_tint"
             android:fillViewport="true">
 
             <LinearLayout
@@ -97,7 +79,7 @@
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/dropDown"
         android:layout_width="250dp"
-        android:layout_height="600dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="start"
         android:background="#14142B"
         app:itemTextColor="#ACC1CD"

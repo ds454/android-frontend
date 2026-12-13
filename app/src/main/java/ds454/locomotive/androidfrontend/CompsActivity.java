@@ -34,6 +34,12 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.graphics.Typeface;
+import android.graphics.drawable.ClipDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -242,34 +248,52 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
             //set up card foramat
             LinearLayout card = new LinearLayout(CompsActivity.this);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(22, 18, 22, 18);
-            card.setBackgroundColor(0xFF396B97);
+            card.setPadding(dp(18), dp(16), dp(18), dp(16));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFFEFF4FB);
+            bg.setCornerRadius(dp(24));
+            card.setBackground(bg);
+            card.setElevation(dp(4));
 
             //set up params
             RecyclerView.LayoutParams params = new RecyclerView.LayoutParams(-1, -2);
-            params.bottomMargin = 16;
+            params.bottomMargin = dp(14);
 
             //add params to the card
             card.setLayoutParams(params);
 
-            //Set up text (with a helper)
-            TextView name = makeText(20, 0xFFFFFFFF);
-            TextView game = makeText(15, 0xFFE2EAF2);
-            TextView countdown = makeText(14, 0xFFFFFFFF);
+            //set up top header row (comp name and countdown)
+            LinearLayout header = new LinearLayout(CompsActivity.this);
+            header.setOrientation(LinearLayout.HORIZONTAL);
+            //comp name
+            TextView name = makeText(22, 0xFF0F2A44);
+            name.setTypeface(null, Typeface.BOLD);
+            header.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+            //countdown
+            TextView countdown = makeText(13, 0xFFC8102E);
+            countdown.setTypeface(null, Typeface.BOLD);
+            countdown.setGravity(Gravity.END);
+            header.addView(countdown, new LinearLayout.LayoutParams(-2, -2));
+
+            //game setup
+            TextView game = makeText(15, 0xFF2B3A4A);
+
+            //rank setup
+            TextView rank = makeText(16, 0xFF0F2A44);
+            rank.setTypeface(null, Typeface.BOLD);
 
             //create a progress bar for achievements
             ProgressBar progress = new ProgressBar(CompsActivity.this, null, android.R.attr.progressBarStyleHorizontal);
             progress.setMax(100);
-
-            //text for rank
-            TextView rank = makeText(14, 0xFFFFFFFF);
+            progress.setProgressDrawable(makeProgressDrawable());
+            LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(-1, dp(18));
+            barParams.topMargin = dp(8);
 
             //add name, game, countdown, progress bar, and rank to the card format
-            card.addView(name);
+            card.addView(header);
             card.addView(game);
-            card.addView(countdown);
-            card.addView(progress, new LinearLayout.LayoutParams(-1, 12));
             card.addView(rank);
+            card.addView(progress, barParams);
 
             //retrun the holder of it all
             return new Holder(card, name, game, countdown, progress, rank);
@@ -283,7 +307,7 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
 
             //set up holder with info grabbed from comp
             h.name.setText(c.getName());
-            h.game.setText(c.getGameName());
+            h.game.setText("Game: " + c.getGameName());
             h.countdown.setText(compCountdown(c));
             h.rank.setText("Loading your rank...");
             h.progress.setProgress(0);
@@ -314,7 +338,9 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
                             if (h.getBindingAdapterPosition() != RecyclerView.NO_POSITION && comps.get(h.getBindingAdapterPosition()).getId().equals(c.getId())) {
                                 //add progress and rank
                                 h.progress.setProgress(percent);
-                                h.rank.setText("Your progress: " + percent + "%     Rank: " + (mine.getRank() > 0 ? "#" + mine.getRank() : "—"));
+                                //h.rank.setText("Your progress: " + percent + "%     Rank: " + (mine.getRank() > 0 ? "#" + mine.getRank() : "—"));
+                                h.rank.setText("Your Rank: " + (mine.getRank() > 0 ? "#" + mine.getRank() : "—")
+                                        + "\nYour Achievement Progress: " + percent + "%");
                             }
                         });
                     }
@@ -395,7 +421,7 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
 
                         //add comp name, host name, and countdown to row
                         addMessage(row, invite.getName());
-                        addMessage(row, "Host: Unavailable"); //TODO: not possible to get hist name right now, delete maybe?
+                        //addMessage(row, "Host: Unavailable"); //TODO: not possible to get host name right now, for future
                         addMessage(row, "Ends: " + formatDate(invite.getEndTime()));
 
                         //set up btns to accept or reject
@@ -843,8 +869,11 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
 
 
 
+
+
     //Quick helpers for toast, text, adding a message, vertical layouts,
-    // date picked, pick date, comp countdown, format duration, formatDate
+    //date picked, pick date, comp countdown, format duration, formatDate,
+    //dp, progress bar
     private TextView makeText(int size, int color) {
         TextView t = new TextView(this);
         t.setTextSize(size); t.setTextColor(color);
@@ -889,6 +918,24 @@ public class CompsActivity extends AppCompatActivity implements View.OnClickList
     }
     private String formatDate(long seconds) {
         return DateFormat.getDateTimeInstance().format(new java.util.Date(seconds*1000L));
+    }
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+    private Drawable makeProgressDrawable() {
+        GradientDrawable track = new GradientDrawable();
+        track.setColor(0xFF2D6A12);
+        track.setCornerRadius(dp(9));
+
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(0xFF7ED957);
+        fill.setCornerRadius(dp(9));
+        ClipDrawable clip = new ClipDrawable(fill, Gravity.START, ClipDrawable.HORIZONTAL);
+
+        LayerDrawable layers = new LayerDrawable(new Drawable[]{track, clip});
+        layers.setId(0, android.R.id.background);
+        layers.setId(1, android.R.id.progress);
+        return layers;
     }
 
 

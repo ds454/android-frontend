@@ -33,6 +33,7 @@ import ds454.locomotive.generated.grpc.GetThisUserResponse;
 import ds454.locomotive.generated.grpc.UpdateUserRequest;
 import ds454.locomotive.generated.grpc.UpdateUserResponse;
 import ds454.locomotive.generated.grpc.LocomotiveUserInformation;
+import io.grpc.StatusRuntimeException;
 
 public class ProfileActivity extends AppCompatActivity implements View.OnClickListener{
 
@@ -82,10 +83,6 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         steamIDText = findViewById(R.id.SteamIDText);
         editButton = findViewById(R.id.EditButton);
 
-
-        //TODO: grab and set text with Username and ID
-        //usernameText.setText(HERE)
-        //steamIDText.setText(HERE)
 
         //Call log in info helper (for clarity)
         fillUserInfo();
@@ -158,36 +155,41 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     //Fill in user info helper function:
     private void fillUserInfo(){
 
-        //Executor so UI does'nt freeze
-        exe.execute(()->{
+        try {
+            //Executor so UI doesn't freeze
+            exe.execute(() -> {
 
-            // Build backend request
-            GetThisUserRequest request = GetThisUserRequest.newBuilder().build();
+                // Build backend request
+                GetThisUserRequest request = GetThisUserRequest.newBuilder().build();
 
-            // Request backend
-            GetThisUserResponse response = stub.getThisUser(request);
+                // Request backend
+                GetThisUserResponse response = stub.getThisUser(request);
 
-            //check for success
-            if (response.hasUserInfo()) {
+                //check for success
+                if (response.hasUserInfo()) {
 
-                curUser = response.getUserInfo();
+                    curUser = response.getUserInfo();
 
-                //update UI on main
-                runOnUiThread(()->{
-                    //set username and steamID
-                    usernameText.setText("Username: " + curUser.getUsername());
-                    steamIDText.setText("Steam ID: " + curUser.getSteamAccountId());
-                });
+                    //update UI on main
+                    runOnUiThread(() -> {
+                        //set username and steamID
+                        usernameText.setText("Username: " + curUser.getUsername());
+                        steamIDText.setText("Steam ID: " + curUser.getSteamAccountId());
+                    });
 
-            //if problem, display error on toast
-            } else if (response.hasProblem()){
+                    //if problem, display error on toast
+                } else if (response.hasProblem()) {
 
-                runOnUiThread(()->{
-                    Toast.makeText(this, response.getProblem().getMessage(), Toast.LENGTH_LONG).show();
-                });
-            }
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, response.getProblem().getMessage(), Toast.LENGTH_LONG).show();
+                    });
+                }
 
-        });
+            });
+
+        } catch (StatusRuntimeException e) {
+            runOnUiThread(() -> Toast.makeText(this, "Couldn't load profile: " + e.getStatus().getCode(), Toast.LENGTH_LONG).show());
+        }
     }
 
 
@@ -200,7 +202,7 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         //ensure user info has loaded
         if(curUser == null){
             //display error toast
-            Toast.makeText(this, "User informationg is loading", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "User information is loading", Toast.LENGTH_SHORT).show();
             //exit
             return;
         }
@@ -215,7 +217,7 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
         usernameInput.setHint("Username");
         usernameInput.setText(curUser.getUsername());
         EditText passwordInput = new EditText(this);
-        usernameInput.setHint("New Password (optional)");
+        passwordInput.setHint("Password");
 
         popUpFormat.addView(usernameInput);
         popUpFormat.addView(passwordInput);
@@ -244,6 +246,13 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
                     return;
                 }
 
+                //New: backend wipes password if none entered (and past cant be called)
+                //so for now, force them to input a password
+                if(newPassword.isEmpty()){
+                    passwordInput.setError("Enter your password (current or new)");
+                    return;
+                }
+
                 //call update user helper
                 updateUser(newUsername, newPassword);
 
@@ -252,6 +261,9 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
             });
 
         });
+
+        //display popUp
+        popUp.show();
 
     }
 
@@ -262,47 +274,50 @@ public class ProfileActivity extends AppCompatActivity implements View.OnClickLi
     //send updated user information to backend helper
     private void updateUser(String username, String password) {
 
-        //executor
-        exe.execute(()->{
+        try {
+            //executor
+            exe.execute(() -> {
 
-            //build update request
-            UpdateUserRequest request = ds454.locomotive.generated.grpc.UpdateUserRequest.newBuilder()
-                    //set new (and old) user info
-                    .setUsername(username)
-                    .setPassword(password)
-                    .setSteamAccountName(curUser.getSteamAccountName())
-                    .setSteamAccountId(curUser.getSteamAccountId())
-                    .build();
+                //build update request
+                UpdateUserRequest request = ds454.locomotive.generated.grpc.UpdateUserRequest.newBuilder()
+                        //set new (and old) user info
+                        .setUsername(username)
+                        .setPassword(password)
+                        .setSteamAccountName(curUser.getSteamAccountName())
+                        .setSteamAccountId(curUser.getSteamAccountId())
+                        .build();
 
-            //send request
-            UpdateUserResponse response = stub.updateUser(request);
+                //send request
+                UpdateUserResponse response = stub.updateUser(request);
 
-            //check for success/response
-            if (response.hasUserInfo()) {
+                //check for success/response
+                if (response.hasUserInfo()) {
 
-                //save updated info
-                curUser = response.getUserInfo();
+                    //save updated info
+                    curUser = response.getUserInfo();
 
-                //update info on screen
-                runOnUiThread(()->{
+                    //update info on screen
+                    runOnUiThread(() -> {
 
-                    usernameText.setText(curUser.getUsername());
-                    steamIDText.setText(curUser.getSteamAccountId());
+                        usernameText.setText("Username: " + curUser.getUsername());
+                        steamIDText.setText("Steam ID: " + curUser.getSteamAccountId());
 
-                    //toast to show success
-                    Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_SHORT).show();
+                        //toast to show success
+                        Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_SHORT).show();
 
-                });
+                    });
 
-            //if problem
-            } else if (response.hasProblem()){
-                runOnUiThread(()->{
-                    Toast.makeText(this, response.getProblem().getMessage(), Toast.LENGTH_LONG).show();
-                });
-            }
+                    //if problem
+                } else if (response.hasProblem()) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, response.getProblem().getMessage(), Toast.LENGTH_LONG).show();
+                    });
+                }
 
-        });
-
+            });
+        } catch (StatusRuntimeException e) {
+            runOnUiThread(() -> Toast.makeText(this, "Couldn't update profile: " + e.getStatus().getCode(), Toast.LENGTH_LONG).show());
+        }
     }
 
     //Clean up executor
